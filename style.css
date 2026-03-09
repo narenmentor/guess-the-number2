@@ -1,0 +1,332 @@
+/* =========================================================
+   GUESS THE NUMBER — style.css
+   Theme: Retro-terminal meets clean card UI
+   Palette: Deep navy bg, acid-yellow accent, white text
+   ========================================================= */
+
+/* --- CSS Variables (easy to customise) --- */
+:root {
+  --bg:        #0b0f1a;        /* page background            */
+  --card:      #111827;        /* game card background        */
+  --border:    #1e2d45;        /* subtle card border          */
+  --accent:    #f0e040;        /* acid-yellow highlight       */
+  --accent2:   #ff5e5b;        /* red for "too high" / lose   */
+  --accent3:   #3dffc2;        /* teal for "too low" / win    */
+  --text:      #e8eaf0;        /* primary text                */
+  --muted:     #5a6580;        /* secondary / helper text     */
+  --dot-empty: #1e2d45;        /* unused attempt dot          */
+  --dot-used:  #f0e040;        /* used attempt dot            */
+  --radius:    16px;
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+/* --- Reset & base --- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-x: hidden;
+}
+
+/* --- Animated dot-grid background --- */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, #1e2d45 1px, transparent 1px);
+  background-size: 36px 36px;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* --- Game card --- */
+.card {
+  position: relative;   /* needed for the result overlay */
+  z-index: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 32px 40px;
+  box-shadow: 0 0 60px rgba(240, 224, 64, 0.06), 0 24px 48px rgba(0,0,0,0.5);
+  overflow: hidden;      /* clips the result overlay */
+}
+
+/* --- Header --- */
+.card-header { margin-bottom: 28px; }
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 3px 8px;
+  margin-bottom: 14px;
+  opacity: 0.85;
+}
+
+h1 {
+  font-family: var(--font-head);
+  font-size: clamp(42px, 10vw, 58px);
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+  color: #fff;
+}
+
+/* Accent colour on last word */
+h1::first-line { color: var(--accent); }
+
+.subtitle {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.subtitle strong { color: var(--text); }
+
+/* --- Attempts dot row --- */
+.attempts-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.dot-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Each dot is created by JavaScript */
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dot-empty);
+  border: 1px solid var(--border);
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+
+/* When a guess is made, JS adds class .used */
+.dot.used {
+  background: var(--dot-used);
+  transform: scale(1.15);
+}
+
+/* Last dot turns red when only 1 attempt left */
+.dot.danger { background: var(--accent2) !important; }
+
+.attempts-label {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+
+/* --- Input group --- */
+.input-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+input[type="number"] {
+  flex: 1;
+  background: #0b0f1a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  padding: 14px 18px;
+  outline: none;
+  transition: border-color 0.2s;
+  /* Hide the browser's default number-input arrows */
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { display: none; }
+
+input[type="number"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(240, 224, 64, 0.12);
+}
+
+/* GO button */
+#guessBtn {
+  background: var(--accent);
+  color: #0b0f1a;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 22px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+#guessBtn:hover {
+  background: #fff;
+  box-shadow: 0 0 20px rgba(240, 224, 64, 0.35);
+}
+
+#guessBtn:active { transform: scale(0.96); }
+
+/* Disabled state during game-over */
+#guessBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* --- Feedback message --- */
+.message {
+  min-height: 26px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  padding: 0 2px;
+  margin-bottom: 18px;
+  transition: color 0.2s;
+}
+
+.message.too-high  { color: var(--accent2); }
+.message.too-low   { color: var(--accent3); }
+.message.correct   { color: var(--accent);  }
+.message.error     { color: var(--accent2); }
+
+/* --- Guess history list --- */
+.history-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Scrollbar styling (webkit browsers) */
+.history-list::-webkit-scrollbar { width: 4px; }
+.history-list::-webkit-scrollbar-track { background: transparent; }
+.history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.history-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0b0f1a;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  animation: slideIn 0.2s ease;
+}
+
+/* Colour-coded hint tag inside each history item */
+.history-list li .hint {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.hint.high  { background: rgba(255,94,91,0.15); color: var(--accent2); }
+.hint.low   { background: rgba(61,255,194,0.12); color: var(--accent3); }
+.hint.exact { background: rgba(240,224,64,0.15); color: var(--accent);  }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Result overlay (win / lose) --- */
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+  gap: 14px;
+  transition: opacity 0.4s ease;
+}
+
+.result-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.result-icon {
+  font-size: 56px;
+  line-height: 1;
+  animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes pop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.result-overlay h2 {
+  font-family: var(--font-head);
+  font-size: 32px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.result-overlay p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 280px;
+}
+
+.btn-restart {
+  margin-top: 8px;
+  background: var(--accent);
+  color: #0b0f1a;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 36px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.btn-restart:hover {
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(240, 224, 64, 0.3);
+}
+
+/* --- Responsive tweaks --- */
+@media (max-width: 460px) {
+  .card { padding: 28px 20px 32px; }
+}
